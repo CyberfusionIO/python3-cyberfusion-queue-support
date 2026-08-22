@@ -49,3 +49,12 @@ def test_systemd_daemon_reload_item_serialization(
     expected = json.dumps({})
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_systemd_daemon_reload_item_hash_equal(
+    existent_file_path: Generator[str, None, None],
+) -> None:
+    assert hash(SystemdDaemonReloadItem()) == hash(SystemdDaemonReloadItem())

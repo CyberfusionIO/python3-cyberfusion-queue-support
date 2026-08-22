@@ -111,3 +111,12 @@ def test_chmod_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_chmod_item_hash_equal(existent_file_path: Generator[str, None, None]) -> None:
+    assert hash(ChmodItem(path=existent_file_path, mode=MODE)) == hash(
+        ChmodItem(path=existent_file_path, mode=MODE)
+    )

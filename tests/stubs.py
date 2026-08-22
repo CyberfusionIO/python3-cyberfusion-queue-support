@@ -51,3 +51,7 @@ class NoopItem(_Item):
             return False
 
         return True
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash(NoopItem)

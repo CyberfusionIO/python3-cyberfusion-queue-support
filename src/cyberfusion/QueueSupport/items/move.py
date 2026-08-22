@@ -65,3 +65,7 @@ class MoveItem(_Item):
             return False
 
         return other.source == self.source and other.destination == self.destination
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((MoveItem, self.source, self.destination))

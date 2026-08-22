@@ -109,3 +109,14 @@ def test_mkdir_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_mkdir_item_hash_equal(
+    existent_directory_path: Generator[str, None, None],
+) -> None:
+    assert hash(MkdirItem(path=existent_directory_path)) == hash(
+        MkdirItem(path=existent_directory_path)
+    )

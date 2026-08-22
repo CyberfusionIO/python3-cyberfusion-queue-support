@@ -67,3 +67,7 @@ class DatabaseCreateItem(_Item):
             other.server_software_name == self.server_software_name
             and other.name == self.name
         )
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((DatabaseCreateItem, self.server_software_name, self.name))

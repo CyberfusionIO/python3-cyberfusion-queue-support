@@ -131,3 +131,12 @@ def test_rmtree_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_rmtree_item_hash_equal(existent_file_path: Generator[str, None, None]) -> None:
+    assert hash(RmTreeItem(path=existent_file_path, min_depth=1)) == hash(
+        RmTreeItem(path=existent_file_path, min_depth=1)
+    )

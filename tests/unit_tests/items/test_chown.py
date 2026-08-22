@@ -308,3 +308,22 @@ def test_chown_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_chown_item_hash_equal(
+    existent_file_path: Generator[str, None, None],
+    ci_owner_name: str,
+    ci_group_name: str,
+) -> None:
+    assert hash(
+        ChownItem(
+            path=existent_file_path, owner_name=ci_owner_name, group_name=ci_group_name
+        )
+    ) == hash(
+        ChownItem(
+            path=existent_file_path, owner_name=ci_owner_name, group_name=ci_group_name
+        )
+    )

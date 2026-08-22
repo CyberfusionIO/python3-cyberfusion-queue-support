@@ -1,6 +1,7 @@
 python3-cyberfusion-queue-support (4.2.2) UNRELEASED; urgency=medium
 
   * Reuse database engine
+  * Deduplicate queue items in constant time
 
  -- William Edwards <wedwards@cyberfusion.nl>  Sat, 22 Aug 2026 12:00:00 +0000
 

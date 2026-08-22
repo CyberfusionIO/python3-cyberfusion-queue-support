@@ -104,3 +104,20 @@ def test_database_drop_item_serialization() -> None:
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_database_drop_item_hash_equal() -> None:
+    assert hash(
+        DatabaseDropItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            name="example",
+        )
+    ) == hash(
+        DatabaseDropItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            name="example",
+        )
+    )

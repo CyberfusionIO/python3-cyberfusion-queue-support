@@ -62,3 +62,7 @@ class UnlinkItem(_Item):
             return False
 
         return other.path == self.path
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((UnlinkItem, self.path))
