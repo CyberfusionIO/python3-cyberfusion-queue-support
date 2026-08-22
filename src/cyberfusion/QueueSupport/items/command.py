@@ -68,3 +68,7 @@ class CommandItem(_Item):
             return False
 
         return other.command == self.command
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((CommandItem, tuple(self.command)))

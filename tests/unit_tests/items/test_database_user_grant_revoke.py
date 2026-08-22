@@ -208,3 +208,26 @@ def test_database_user_grant_revoke_item_serialization() -> None:
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_database_user_grant_revoke_item_hash_equal() -> None:
+    assert hash(
+        DatabaseUserGrantRevokeItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            database_name="example",
+            database_user_name="example",
+            privilege_names=["ALL"],
+            table_name="example",
+        )
+    ) == hash(
+        DatabaseUserGrantRevokeItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            database_name="example",
+            database_user_name="example",
+            privilege_names=["ALL"],
+            table_name="example",
+        )
+    )

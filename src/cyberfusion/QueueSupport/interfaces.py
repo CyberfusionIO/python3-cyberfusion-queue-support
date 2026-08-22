@@ -36,3 +36,12 @@ class ItemInterface(metaclass=ABCMeta):
     def __eq__(self, other: object) -> bool:  # pragma: no cover
         """Get equality based on attributes."""
         pass
+
+    @abstractmethod
+    def __hash__(self) -> int:  # pragma: no cover
+        """Get hash based on the same attributes as equality.
+
+        Queue deduplicates items by looking them up, so equal items must hash
+        equally.
+        """
+        pass

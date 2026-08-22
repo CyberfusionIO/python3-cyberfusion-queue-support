@@ -58,3 +58,7 @@ class SystemdUnitStartItem(_Item):
             return False
 
         return other.name == self.name
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((SystemdUnitStartItem, self.name))

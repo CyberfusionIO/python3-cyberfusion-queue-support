@@ -95,3 +95,14 @@ def test_move_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_move_item_hash_equal(
+    existent_file_path: Generator[str, None, None], non_existent_path: str
+) -> None:
+    assert hash(
+        MoveItem(source=existent_file_path, destination=non_existent_path)
+    ) == hash(MoveItem(source=existent_file_path, destination=non_existent_path))

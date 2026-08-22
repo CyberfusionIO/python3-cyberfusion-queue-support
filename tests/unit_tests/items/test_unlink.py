@@ -79,3 +79,12 @@ def test_unlink_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_unlink_item_hash_equal(existent_file_path: Generator[str, None, None]) -> None:
+    assert hash(UnlinkItem(path=existent_file_path)) == hash(
+        UnlinkItem(path=existent_file_path)
+    )

@@ -63,3 +63,14 @@ def test_systemd_tmp_files_create_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_systemd_tmp_files_create_item_hash_equal(
+    existent_file_path: Generator[str, None, None],
+) -> None:
+    assert hash(SystemdTmpFilesCreateItem(path="/tmp/example")) == hash(
+        SystemdTmpFilesCreateItem(path="/tmp/example")
+    )

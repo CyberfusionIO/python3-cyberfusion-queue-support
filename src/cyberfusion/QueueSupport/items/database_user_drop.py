@@ -83,3 +83,9 @@ class DatabaseUserDropItem(_Item):
             and other.name == self.name
             and other.host == self.host
         )
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash(
+            (DatabaseUserDropItem, self.server_software_name, self.name, self.host)
+        )

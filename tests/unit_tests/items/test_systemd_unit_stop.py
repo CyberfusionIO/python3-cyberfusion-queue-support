@@ -77,3 +77,14 @@ def test_systemd_unit_stop_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_systemd_unit_stop_item_hash_equal(
+    existent_file_path: Generator[str, None, None],
+) -> None:
+    assert hash(SystemdUnitStopItem(name="example")) == hash(
+        SystemdUnitStopItem(name="example")
+    )

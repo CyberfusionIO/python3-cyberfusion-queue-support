@@ -142,3 +142,7 @@ class ChownItem(_Item):
             and other.owner_name == self.owner_name
             and other.group_name == self.group_name
         )
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((ChownItem, self.path, self.owner_name, self.group_name))

@@ -114,3 +114,17 @@ class DatabaseUserGrantGrantItem(_Item):
             and other.privilege_names == self.privilege_names
             and other.table_name == self.table_name
         )
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash(
+            (
+                DatabaseUserGrantGrantItem,
+                self.server_software_name,
+                self.database_user_name,
+                self.database_user_host,
+                self.database_name,
+                tuple(self.privilege_names),
+                self.table_name,
+            )
+        )

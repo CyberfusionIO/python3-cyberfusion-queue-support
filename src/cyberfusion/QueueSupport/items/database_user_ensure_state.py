@@ -102,3 +102,15 @@ class DatabaseUserEnsureStateItem(_Item):
             and other.host == self.host
             and other._password == self._password
         )
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash(
+            (
+                DatabaseUserEnsureStateItem,
+                self.server_software_name,
+                self.name,
+                self.host,
+                self._password,
+            )
+        )

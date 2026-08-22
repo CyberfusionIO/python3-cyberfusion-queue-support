@@ -41,3 +41,10 @@ def test_command_item_serialization() -> None:
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_command_item_hash_equal() -> None:
+    assert hash(CommandItem(command="true")) == hash(CommandItem(command="true"))

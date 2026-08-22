@@ -170,3 +170,22 @@ def test_database_user_ensure_state_item_serialization() -> None:
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_database_user_ensure_state_item_hash_equal() -> None:
+    assert hash(
+        DatabaseUserEnsureStateItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            name="example",
+            password="example",
+        )
+    ) == hash(
+        DatabaseUserEnsureStateItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            name="example",
+            password="example",
+        )
+    )

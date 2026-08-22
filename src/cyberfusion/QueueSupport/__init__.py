@@ -2,7 +2,7 @@
 
 import logging
 from dataclasses import dataclass
-from typing import List
+from typing import Dict, List
 import traceback
 
 from cyberfusion.QueueSupport.database import (
@@ -36,6 +36,21 @@ class Queue:
         """Set attributes."""
         self.item_mappings: List[QueueItemMapping] = []
 
+        # Items that were added before, looked up by item. Without this, every add
+        # compares the item against every item added before it, which takes an
+        # amount of comparisons that grows with the square of the amount of items:
+        # adding 16.000 items takes 128.000.000 comparisons, adding twice as many
+        # takes four times as many. Looking the item up instead takes the same
+        # amount of time no matter how many items were added before.
+        #
+        # An item maps to the database objects of equal items that aren't
+        # deduplicated yet. Deduplicated objects are removed, so that they aren't
+        # walked again: without that, an item that is added many times walks all
+        # its equal items every time, which is quadratic again. An item that maps
+        # to no objects therefore means equal items were added, but all of them
+        # are deduplicated already.
+        self._not_deduplicated_database_objects: Dict[_Item, List[QueueItem]] = {}
+
         self._database_session = make_database_session()
 
         object_ = QueueModel()
@@ -49,20 +64,22 @@ class Queue:
         """Add item to queue."""
         deduplicated = False
 
-        existing_items_indexes = [
-            index
-            for index, item_mapping in enumerate(self.item_mappings)
-            if item_mapping.item == item
-        ]
+        not_deduplicated_database_objects = self._not_deduplicated_database_objects.get(
+            item
+        )
 
-        if existing_items_indexes:
+        if not_deduplicated_database_objects is not None:  # Equal item was added before
             if run_duplicate_last:
-                for existing_item_index in existing_items_indexes:
-                    self.item_mappings[
-                        existing_item_index
-                    ].database_object.deduplicated = True
+                for database_object in not_deduplicated_database_objects:
+                    database_object.deduplicated = True
+
+                not_deduplicated_database_objects.clear()
             else:
                 deduplicated = True
+        else:
+            not_deduplicated_database_objects = self._not_deduplicated_database_objects[
+                item
+            ] = []
 
         object_ = QueueItem(
             queue=self.queue_database_object,
@@ -77,6 +94,9 @@ class Queue:
             started_at=None,
             ended_at=None,
         )
+
+        if not deduplicated:
+            not_deduplicated_database_objects.append(object_)
 
         self._database_session.add(object_)
 

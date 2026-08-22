@@ -106,3 +106,20 @@ def test_database_create_item_serialization() -> None:
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_database_create_item_hash_equal() -> None:
+    assert hash(
+        DatabaseCreateItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            name="example",
+        )
+    ) == hash(
+        DatabaseCreateItem(
+            server_software_name=DatabaseSupport.MARIADB_SERVER_SOFTWARE_NAME,
+            name="example",
+        )
+    )

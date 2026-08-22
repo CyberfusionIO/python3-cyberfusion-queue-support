@@ -63,3 +63,14 @@ def test_systemd_unit_reload_item_serialization(
     )
 
     assert serialized == expected
+
+
+# Hash
+
+
+def test_systemd_unit_reload_item_hash_equal(
+    existent_file_path: Generator[str, None, None],
+) -> None:
+    assert hash(SystemdUnitReloadItem(name="example")) == hash(
+        SystemdUnitReloadItem(name="example")
+    )

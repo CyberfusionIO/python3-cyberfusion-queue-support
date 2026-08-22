@@ -113,3 +113,7 @@ class CopyItem(_Item):
             return False
 
         return other.source == self.source and other.destination == self.destination
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((CopyItem, self.source, self.destination))
