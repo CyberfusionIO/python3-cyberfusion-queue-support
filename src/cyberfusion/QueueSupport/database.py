@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.pool.base import _ConnectionRecord
 from sqlalchemy import ForeignKey, MetaData, Boolean
 from sqlalchemy import create_engine, DateTime, Integer, String
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker, DeclarativeBase
 from sqlalchemy import event
 from sqlalchemy.types import JSON
@@ -46,15 +47,35 @@ def run_migrations() -> None:
     command.upgrade(alembic_config, "head")
 
 
-def make_database_session() -> Session:
+@functools.lru_cache(maxsize=1)
+def _get_engine(database_path: str) -> Engine:
+    """Get engine for database at given path.
+
+    Engines are reused, as an engine holds a connection pool: creating one per
+    session opens a connection for every session, and that connection stays
+    open until the engine is garbage collected.
+
+    The engine is cached by path so that changing the path - which only tests
+    do - creates a new engine, and lets the previous one be garbage collected.
+    """
     engine = create_engine(
-        settings.database_path,
+        database_path,
         json_serializer=lambda obj: json.dumps(obj, cls=CustomEncoder),
     )
 
     event.listen(engine, "connect", set_sqlite_pragma)
 
-    return sessionmaker(bind=engine)()
+    return engine
+
+
+def get_engine() -> Engine:
+    """Get engine for configured database."""
+    return _get_engine(settings.database_path)
+
+
+def make_database_session() -> Session:
+    """Get database session."""
+    return sessionmaker(bind=get_engine())()
 
 
 naming_convention = {
