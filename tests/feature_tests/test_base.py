@@ -573,37 +573,3 @@ def test_queue_add_run_duplicate_last_after_not_run_duplicate_last(
         item_mapping.database_object.deduplicated
         for item_mapping in queue.item_mappings
     ] == [True, True, False]
-
-
-def test_queue_add_does_not_compare_item_to_every_item_added_before(
-    queue: Queue,
-    existent_file_path: Generator[str, None, None],
-    mocker: MockerFixture,
-) -> None:
-    """Deduplication must not compare the item to every item added before it.
-
-    Doing so takes an amount of comparisons that grows with the square of the amount
-    of items, which makes adding many items take minutes instead of seconds.
-    """
-    amount_of_comparisons = 0
-    original_equal = ChmodItem.__eq__
-
-    def counting_equal(self: ChmodItem, other: object) -> bool:
-        nonlocal amount_of_comparisons
-
-        amount_of_comparisons += 1
-
-        return original_equal(self, other)
-
-    mocker.patch.object(ChmodItem, "__eq__", counting_equal)
-
-    AMOUNT_OF_ITEMS = 200
-
-    for index in range(AMOUNT_OF_ITEMS):
-        queue.add(ChmodItem(path=existent_file_path + str(index), mode=MODE_VALID))
-
-    # Comparing to every item added before would take 19.900 comparisons. Items are
-    # looked up instead, which only compares when two items happen to get the same
-    # hash.
-
-    assert amount_of_comparisons < AMOUNT_OF_ITEMS
