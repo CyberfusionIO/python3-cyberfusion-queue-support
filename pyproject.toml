@@ -4,18 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "python3-cyberfusion-queue-support"
-version = "4.3"
+version = "4.3.1"
 description = "Library to queue actions."
 readme = "README.md"
 authors = [
     { name = "Cyberfusion", email = "support@cyberfusion.io" },
 ]
 dependencies = [
-    "python3-cyberfusion-systemd-support~=2.4",
-    "python3-cyberfusion-database-support~=3.3",
-    "alembic==1.18.4",
-    "SQLAlchemy==2.0.48",
-    "pydantic-settings==2.14.2",
+    "python3-cyberfusion-systemd-support>=2.4,<3.0",
+    "python3-cyberfusion-database-support>=3.3,<4.0",
+    "alembic>=1.18,<2.0",
+    "SQLAlchemy>=2.0,<3.0",
+    "pydantic-settings>=2.14,<3.0",
 ]
 
 [project.urls]
