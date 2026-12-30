@@ -11,16 +11,6 @@ class ItemError(Exception):
 
 
 @dataclass
-class PathIsSymlinkError(ItemError):
-    path: str
-
-
-@dataclass
-class PathIsFileError(ItemError):
-    path: str
-
-
-@dataclass
 class CommandQueueFulfillFailed(Exception):
     item: _Item
     command: List[str]

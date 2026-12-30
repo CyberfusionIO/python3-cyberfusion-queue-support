@@ -26,10 +26,13 @@ class SystemdUnitRestartItem(_Item):
     ) -> None:
         """Set attributes."""
         self.name = name
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
+
+        super().__init__(
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
         self.unit = Unit(self.name)
 
@@ -42,7 +45,7 @@ class SystemdUnitRestartItem(_Item):
 
         return outcomes
 
-    def fulfill(self) -> List[SystemdUnitRestartItemRestartOutcome]:
+    def _fulfill(self) -> List[SystemdUnitRestartItemRestartOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

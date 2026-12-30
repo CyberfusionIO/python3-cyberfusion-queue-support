@@ -1,9 +1,7 @@
 import os
 from typing import Generator
 
-import pytest
 
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
 from cyberfusion.QueueSupport.items.unlink import UnlinkItem
 from cyberfusion.QueueSupport.outcomes import UnlinkItemUnlinkOutcome
 import json
@@ -28,16 +26,6 @@ def test_unlink_item_equal_different_type(
     existent_file_path: Generator[str, None, None],
 ) -> None:
     assert (UnlinkItem(path=existent_file_path) == 5) is False
-
-
-# Validation
-
-
-def test_unlink_item_path_symlink_raises(
-    existent_symlink_path: Generator[str, None, None],
-) -> None:
-    with pytest.raises(PathIsSymlinkError):
-        UnlinkItem(path=existent_symlink_path)
 
 
 # Outcomes

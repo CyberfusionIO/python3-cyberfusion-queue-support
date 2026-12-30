@@ -8,7 +8,6 @@ from grp import getgrgid
 from pwd import getpwuid
 from typing import List, Optional
 
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
 from cyberfusion.QueueSupport.items import _Item
 from cyberfusion.QueueSupport.outcomes import (
     ChownItemGroupChangeOutcome,
@@ -35,8 +34,8 @@ class ChownItem(_Item):
         self,
         *,
         path: str,
-        owner_name: str,
-        group_name: str,
+        owner_name: str | None = None,
+        group_name: str | None = None,
         reference: Optional[str] = None,
         hide_outcomes: bool = False,
         fail_silently: bool = False,
@@ -46,13 +45,13 @@ class ChownItem(_Item):
         self.path = path
         self.owner_name = owner_name
         self.group_name = group_name
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
 
-        if os.path.islink(self.path):
-            raise PathIsSymlinkError(self.path)
+        super().__init__(
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
     @property
     def outcomes(
@@ -62,55 +61,61 @@ class ChownItem(_Item):
         outcomes = []
 
         if not os.path.exists(self.path):
-            outcomes.extend(
-                [
+            if self.owner_name:
+                outcomes.append(
                     ChownItemOwnerChangeOutcome(
                         path=self.path,
                         old_owner_name=None,
                         new_owner_name=self.owner_name,
-                    ),
+                    )
+                )
+
+            if self.group_name:
+                outcomes.append(
                     ChownItemGroupChangeOutcome(
                         path=self.path,
                         old_group_name=None,
                         new_group_name=self.group_name,
-                    ),
-                ]
-            )
+                    )
+                )
         else:
-            try:
-                old_owner_name = getpwuid(os.stat(self.path).st_uid).pw_name
-            except KeyError:
-                old_owner_name = "(no user with UID exists)"
+            if self.owner_name:
+                try:
+                    old_owner_name = getpwuid(os.stat(self.path).st_uid).pw_name
+                except KeyError:
+                    old_owner_name = "(no user with UID exists)"
 
-            try:
-                old_group_name = getgrgid(os.stat(self.path).st_gid).gr_name
-            except KeyError:
-                old_group_name = "(no group with GID exists)"
+                owner_name_changed = old_owner_name != self.owner_name
 
-            owner_name_changed = old_owner_name != self.owner_name
-            group_name_changed = old_group_name != self.group_name
-
-            if owner_name_changed:
-                outcomes.append(
-                    ChownItemOwnerChangeOutcome(
-                        path=self.path,
-                        old_owner_name=old_owner_name,
-                        new_owner_name=self.owner_name,
+                if owner_name_changed:
+                    outcomes.append(
+                        ChownItemOwnerChangeOutcome(
+                            path=self.path,
+                            old_owner_name=old_owner_name,
+                            new_owner_name=self.owner_name,
+                        )
                     )
-                )
 
-            if group_name_changed:
-                outcomes.append(
-                    ChownItemGroupChangeOutcome(
-                        path=self.path,
-                        old_group_name=old_group_name,
-                        new_group_name=self.group_name,
+            if self.group_name:
+                try:
+                    old_group_name = getgrgid(os.stat(self.path).st_gid).gr_name
+                except KeyError:
+                    old_group_name = "(no group with GID exists)"
+
+                group_name_changed = old_group_name != self.group_name
+
+                if group_name_changed:
+                    outcomes.append(
+                        ChownItemGroupChangeOutcome(
+                            path=self.path,
+                            old_group_name=old_group_name,
+                            new_group_name=self.group_name,
+                        )
                     )
-                )
 
         return outcomes
 
-    def fulfill(
+    def _fulfill(
         self,
     ) -> List[ChownItemOwnerChangeOutcome | ChownItemGroupChangeOutcome]:
         """Fulfill outcomes."""

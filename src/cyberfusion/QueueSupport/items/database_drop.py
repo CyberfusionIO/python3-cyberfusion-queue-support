@@ -28,10 +28,13 @@ class DatabaseDropItem(_Item):
         """Set attributes."""
         self.server_software_name = server_software_name
         self.name = name
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
+
+        super().__init__(
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
         self.database = Database(
             support=DatabaseSupport(server_software_names=[self.server_software_name]),
@@ -49,7 +52,7 @@ class DatabaseDropItem(_Item):
 
         return outcomes
 
-    def fulfill(self) -> List[DatabaseDropItemDropOutcome]:
+    def _fulfill(self) -> List[DatabaseDropItemDropOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

@@ -41,10 +41,13 @@ class DatabaseUserGrantGrantItem(_Item):
         self.database_user_host = database_user_host
         self.privilege_names = privilege_names
         self.table_name = table_name
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
+
+        super().__init__(
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
         self._database = Database(
             support=DatabaseSupport(server_software_names=[self.server_software_name]),
@@ -92,7 +95,7 @@ class DatabaseUserGrantGrantItem(_Item):
 
         return outcomes
 
-    def fulfill(self) -> List[DatabaseUserGrantGrantItemGrantOutcome]:
+    def _fulfill(self) -> List[DatabaseUserGrantGrantItemGrantOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

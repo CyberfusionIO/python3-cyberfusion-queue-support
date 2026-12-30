@@ -1,3 +1,10 @@
+python3-cyberfusion-queue-support (4.4) unstable; urgency=medium
+
+  * Implement privilege dropping
+  * Make `ChownItem`'s ``owner_name` and `group_name` optional
+
+ -- William Edwards <wedwards@cyberfusion.nl>  Wed, 30 Dec 2026 19:07:00 +0000
+
 python3-cyberfusion-queue-support (4.3.1) unstable; urgency=medium
 
   * Don't pin library versions to exact versions

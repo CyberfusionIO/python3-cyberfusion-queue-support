@@ -4,15 +4,14 @@ import logging
 import os
 from typing import List, Optional
 
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
-from cyberfusion.QueueSupport.items import _Item
+from cyberfusion.QueueSupport.items import _ItemWithPrivilegeDrop
 from cyberfusion.QueueSupport.outcomes import ChmodItemModeChangeOutcome
 from cyberfusion.QueueSupport.utilities import get_decimal_permissions
 
 logger = logging.getLogger(__name__)
 
 
-class ChmodItem(_Item):
+class ChmodItem(_ItemWithPrivilegeDrop):
     """Represents item."""
 
     def __init__(
@@ -20,6 +19,7 @@ class ChmodItem(_Item):
         *,
         path: str,
         mode: int,
+        fulfill_as_user: str | None = None,
         reference: Optional[str] = None,
         hide_outcomes: bool = False,
         fail_silently: bool = False,
@@ -28,13 +28,14 @@ class ChmodItem(_Item):
         """Set attributes."""
         self.path = path
         self.mode = mode
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
 
-        if os.path.islink(self.path):
-            raise PathIsSymlinkError(self.path)
+        super().__init__(
+            fulfill_as_user=fulfill_as_user,
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
     @property
     def outcomes(self) -> List[ChmodItemModeChangeOutcome]:
@@ -60,7 +61,7 @@ class ChmodItem(_Item):
 
         return outcomes
 
-    def fulfill(self) -> List[ChmodItemModeChangeOutcome]:
+    def _fulfill(self) -> List[ChmodItemModeChangeOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

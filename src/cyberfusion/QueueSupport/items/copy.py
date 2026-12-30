@@ -6,14 +6,13 @@ import os
 import shutil
 from typing import List, Optional
 
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
-from cyberfusion.QueueSupport.items import _Item
+from cyberfusion.QueueSupport.items import _ItemWithPrivilegeDrop
 from cyberfusion.QueueSupport.outcomes import CopyItemCopyOutcome
 
 logger = logging.getLogger(__name__)
 
 
-class CopyItem(_Item):
+class CopyItem(_ItemWithPrivilegeDrop):
     """Represents item."""
 
     def __init__(
@@ -21,6 +20,7 @@ class CopyItem(_Item):
         *,
         source: str,
         destination: str,
+        fulfill_as_user: str | None = None,
         reference: Optional[str] = None,
         hide_outcomes: bool = False,
         fail_silently: bool = False,
@@ -29,16 +29,14 @@ class CopyItem(_Item):
         """Set attributes."""
         self.source = source
         self.destination = destination
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
 
-        if os.path.islink(self.source):
-            raise PathIsSymlinkError(self.source)
-
-        if os.path.islink(self.destination):
-            raise PathIsSymlinkError(self.destination)
+        super().__init__(
+            fulfill_as_user=fulfill_as_user,
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
     def _get_changed_lines(self) -> Optional[List[str]]:
         """Get differences with destination file.
@@ -98,7 +96,7 @@ class CopyItem(_Item):
 
         return outcomes
 
-    def fulfill(self) -> List[CopyItemCopyOutcome]:
+    def _fulfill(self) -> List[CopyItemCopyOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

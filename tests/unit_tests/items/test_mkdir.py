@@ -2,12 +2,7 @@ import os
 import uuid
 from typing import Generator
 
-import pytest
 
-from cyberfusion.QueueSupport.exceptions import (
-    PathIsSymlinkError,
-    PathIsFileError,
-)
 from cyberfusion.QueueSupport.items.mkdir import MkdirItem
 from cyberfusion.QueueSupport.outcomes import MkdirItemCreateOutcome
 import json
@@ -34,27 +29,6 @@ def test_mkdir_item_equal_different_type(
     existent_directory_path: Generator[str, None, None],
 ) -> None:
     assert (MkdirItem(path=existent_directory_path) == 5) is False
-
-
-# Validation
-
-
-def test_mkdir_item_path_symlink_raises(
-    existent_symlink_path: Generator[str, None, None],
-) -> None:
-    object_ = MkdirItem(path=existent_symlink_path)
-
-    with pytest.raises(PathIsSymlinkError):
-        object_.outcomes
-
-
-def test_mkdir_item_path_file_raises(
-    existent_file_path: Generator[str, None, None],
-) -> None:
-    object_ = MkdirItem(path=existent_file_path)
-
-    with pytest.raises(PathIsFileError):
-        object_.outcomes
 
 
 # Outcomes
