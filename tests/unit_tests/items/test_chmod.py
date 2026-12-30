@@ -2,10 +2,8 @@ import json
 import os
 from typing import Generator
 
-import pytest
 
 from cyberfusion.QueueSupport.encoders import CustomEncoder
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
 from cyberfusion.QueueSupport.items.chmod import ChmodItem
 from cyberfusion.QueueSupport.outcomes import ChmodItemModeChangeOutcome
 from cyberfusion.QueueSupport.utilities import get_decimal_permissions
@@ -41,16 +39,6 @@ def test_chmod_item_equal_different_type(
     existent_file_path: Generator[str, None, None],
 ) -> None:
     assert (ChmodItem(path=existent_file_path, mode=MODE) == 5) is False
-
-
-# Validation
-
-
-def test_chmod_item_path_symlink_raises(
-    existent_symlink_path: Generator[str, None, None],
-) -> None:
-    with pytest.raises(PathIsSymlinkError):
-        ChmodItem(path=existent_symlink_path, mode=MODE)
 
 
 # Outcomes

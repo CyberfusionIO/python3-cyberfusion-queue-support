@@ -1,15 +1,10 @@
-from typing import List, Optional
+from typing import List
 
 from cyberfusion.QueueSupport import OutcomeInterface
-from cyberfusion.QueueSupport.items import _Item
+from cyberfusion.QueueSupport.items import _Item, _ItemWithPrivilegeDrop
 
 
 class NoopOutcome(OutcomeInterface):
-    def __init__(
-        self,
-    ) -> None:
-        pass
-
     def __str__(self) -> str:
         return "NOOP"
 
@@ -22,26 +17,12 @@ class NoopOutcome(OutcomeInterface):
 
 
 class NoopItem(_Item):
-    def __init__(
-        self,
-        *,
-        reference: Optional[str] = None,
-        hide_outcomes: bool = False,
-        fail_silently: bool = False,
-        fulfill_in_preview: bool = False,
-    ) -> None:
-        """Set attributes."""
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
-
     @property
     def outcomes(self) -> List[NoopOutcome]:
         """Get outcomes of item."""
         return [NoopOutcome()]
 
-    def fulfill(self) -> List[NoopOutcome]:
+    def _fulfill(self) -> List[NoopOutcome]:
         """Fulfill outcomes."""
         return self.outcomes
 
@@ -55,3 +36,25 @@ class NoopItem(_Item):
     def __hash__(self) -> int:
         """Get hash based on the same attributes as equality."""
         return hash(NoopItem)
+
+
+class NoopItemWithPrivilegeDrop(_ItemWithPrivilegeDrop):
+    @property
+    def outcomes(self) -> List[NoopOutcome]:
+        """Get outcomes of item."""
+        return [NoopOutcome()]
+
+    def _fulfill(self) -> List[NoopOutcome]:
+        """Fulfill outcomes."""
+        return self.outcomes
+
+    def __eq__(self, other: object) -> bool:
+        """Get equality based on attributes."""
+        if not isinstance(other, NoopItemWithPrivilegeDrop):
+            return False
+
+        return other._fulfill_as_user == self._fulfill_as_user
+
+    def __hash__(self) -> int:
+        """Get hash based on the same attributes as equality."""
+        return hash((NoopItemWithPrivilegeDrop, self._fulfill_as_user))

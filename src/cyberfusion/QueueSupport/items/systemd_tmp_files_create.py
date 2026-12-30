@@ -26,10 +26,13 @@ class SystemdTmpFilesCreateItem(_Item):
     ) -> None:
         """Set attributes."""
         self.path = path
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
+
+        super().__init__(
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
     @property
     def outcomes(self) -> List[SystemdTmpFilesCreateItemCreateOutcome]:
@@ -40,7 +43,7 @@ class SystemdTmpFilesCreateItem(_Item):
 
         return outcomes
 
-    def fulfill(self) -> List[SystemdTmpFilesCreateItemCreateOutcome]:
+    def _fulfill(self) -> List[SystemdTmpFilesCreateItemCreateOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

@@ -5,23 +5,20 @@ import os
 from pathlib import Path
 from typing import List, Optional
 
-from cyberfusion.QueueSupport.exceptions import (
-    PathIsSymlinkError,
-    PathIsFileError,
-)
-from cyberfusion.QueueSupport.items import _Item
+from cyberfusion.QueueSupport.items import _ItemWithPrivilegeDrop
 from cyberfusion.QueueSupport.outcomes import MkdirItemCreateOutcome
 
 logger = logging.getLogger(__name__)
 
 
-class MkdirItem(_Item):
+class MkdirItem(_ItemWithPrivilegeDrop):
     """Represents item."""
 
     def __init__(
         self,
         *,
         path: str,
+        fulfill_as_user: str | None = None,
         reference: Optional[str] = None,
         hide_outcomes: bool = False,
         fail_silently: bool = False,
@@ -29,10 +26,14 @@ class MkdirItem(_Item):
     ) -> None:
         """Set attributes."""
         self.path = path
-        self._reference = reference
-        self._hide_outcomes = hide_outcomes
-        self._fail_silently = fail_silently
-        self._fulfill_in_preview = fulfill_in_preview
+
+        super().__init__(
+            fulfill_as_user=fulfill_as_user,
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
 
     @property
     def outcomes(self) -> List[MkdirItemCreateOutcome]:
@@ -43,18 +44,14 @@ class MkdirItem(_Item):
         path_elements.append(Path(self.path))
 
         for path in path_elements:
-            if os.path.islink(path):
-                raise PathIsSymlinkError(str(path))
-            elif os.path.isfile(path):
-                raise PathIsFileError(str(path))
-            elif os.path.isdir(path):
+            if os.path.isdir(path):
                 continue
 
             outcomes.append(MkdirItemCreateOutcome(path=str(path)))
 
         return outcomes
 
-    def fulfill(self) -> List[MkdirItemCreateOutcome]:
+    def _fulfill(self) -> List[MkdirItemCreateOutcome]:
         """Fulfill outcomes."""
         outcomes = self.outcomes
 

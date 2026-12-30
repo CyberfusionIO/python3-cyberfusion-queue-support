@@ -9,7 +9,6 @@ import pytest
 from cyberfusion.Common import generate_random_string
 
 from cyberfusion.QueueSupport.encoders import CustomEncoder
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
 from cyberfusion.QueueSupport.items.chown import ChownItem
 from cyberfusion.QueueSupport.outcomes import (
     ChownItemGroupChangeOutcome,
@@ -98,16 +97,6 @@ def test_chown_item_equal_different_type(
     ) is False
 
 
-# Validation
-
-
-def test_chown_item_path_symlink_raises(
-    existent_symlink_path: Generator[str, None, None],
-) -> None:
-    with pytest.raises(PathIsSymlinkError):
-        ChownItem(path=existent_symlink_path, owner_name=0, group_name=0)
-
-
 # Outcomes: owner name
 
 
@@ -119,7 +108,6 @@ def test_chown_item_not_exists_has_outcome_owner_name_change(
     object_ = ChownItem(
         path=non_existent_path,
         owner_name=ci_owner_name,
-        group_name=ci_group_name,
     )
 
     assert (
@@ -132,6 +120,24 @@ def test_chown_item_not_exists_has_outcome_owner_name_change(
     )
 
 
+def test_chown_item_not_exists_owner_name_not_has_outcome_group_change(
+    non_existent_path: str, ci_owner_name: str, ci_group_name: str
+) -> None:
+    assert not os.path.exists(non_existent_path)
+
+    object_ = ChownItem(
+        path=non_existent_path,
+        owner_name=ci_owner_name,
+    )
+
+    assert not any(
+        [
+            isinstance(outcome, ChownItemGroupChangeOutcome)
+            for outcome in object_.outcomes
+        ]
+    )
+
+
 def test_chown_item_not_same_has_outcome_owner_name_change(
     existent_file_path: Generator[str, None, None],
     ci_owner_name: str,
@@ -139,12 +145,10 @@ def test_chown_item_not_same_has_outcome_owner_name_change(
 ) -> None:
     old_owner_name = getpwuid(os.stat(existent_file_path).st_uid).pw_name
     assert old_owner_name != ci_owner_name
-    group_name = getgrgid(os.stat(existent_file_path).st_gid).gr_name
 
     object_ = ChownItem(
         path=existent_file_path,
         owner_name=ci_owner_name,
-        group_name=group_name,
     )
 
     assert (
@@ -157,16 +161,35 @@ def test_chown_item_not_same_has_outcome_owner_name_change(
     )
 
 
+def test_chown_item_not_same_owner_name_not_has_outcome_group_name_change(
+    existent_file_path: Generator[str, None, None],
+    ci_owner_name: str,
+    ci_group_name: str,
+) -> None:
+    old_owner_name = getpwuid(os.stat(existent_file_path).st_uid).pw_name
+    assert old_owner_name != ci_owner_name
+
+    object_ = ChownItem(
+        path=existent_file_path,
+        owner_name=ci_owner_name,
+    )
+
+    assert not any(
+        [
+            isinstance(outcome, ChownItemGroupChangeOutcome)
+            for outcome in object_.outcomes
+        ]
+    )
+
+
 def test_chown_item_same_not_has_outcome_owner_name_change(
     existent_file_path: Generator[str, None, None],
 ) -> None:
     old_owner_name = getpwuid(os.stat(existent_file_path).st_uid).pw_name
-    old_group_name = getgrgid(os.stat(existent_file_path).st_gid).gr_name
 
     object_ = ChownItem(
         path=existent_file_path,
         owner_name=old_owner_name,
-        group_name=old_group_name,
     )
 
     assert not object_.outcomes
@@ -184,7 +207,6 @@ def test_chown_item_old_not_exists_has_outcome_owner_name_change(
     object_ = ChownItem(
         path=existent_file_path,
         owner_name=ci_owner_name,
-        group_name=ci_group_name,
     )
 
     outcome = [
@@ -205,7 +227,6 @@ def test_chown_item_not_exists_has_outcome_group_name_change(
 
     object_ = ChownItem(
         path=non_existent_path,
-        owner_name=ci_owner_name,
         group_name=ci_group_name,
     )
 
@@ -219,6 +240,24 @@ def test_chown_item_not_exists_has_outcome_group_name_change(
     )
 
 
+def test_chown_item_not_exists_group_name_not_has_outcome_group_change(
+    non_existent_path: str, ci_owner_name: str, ci_group_name: str
+) -> None:
+    assert not os.path.exists(non_existent_path)
+
+    object_ = ChownItem(
+        path=non_existent_path,
+        group_name=ci_group_name,
+    )
+
+    assert not any(
+        [
+            isinstance(outcome, ChownItemOwnerChangeOutcome)
+            for outcome in object_.outcomes
+        ]
+    )
+
+
 def test_chown_item_not_same_has_outcome_group_name_change(
     existent_file_path: Generator[str, None, None],
     ci_owner_name: str,
@@ -226,11 +265,9 @@ def test_chown_item_not_same_has_outcome_group_name_change(
 ) -> None:
     old_group_name = getgrgid(os.stat(existent_file_path).st_gid).gr_name
     assert old_group_name != ci_group_name
-    owner_name = getpwuid(os.stat(existent_file_path).st_uid).pw_name
 
     object_ = ChownItem(
         path=existent_file_path,
-        owner_name=owner_name,
         group_name=ci_group_name,
     )
 
@@ -244,17 +281,36 @@ def test_chown_item_not_same_has_outcome_group_name_change(
     )
 
 
+def test_chown_item_not_same_group_name_not_has_outcome_owner_change(
+    existent_file_path: Generator[str, None, None],
+    ci_owner_name: str,
+    ci_group_name: str,
+) -> None:
+    old_group_name = getgrgid(os.stat(existent_file_path).st_gid).gr_name
+    assert old_group_name != ci_group_name
+
+    object_ = ChownItem(
+        path=existent_file_path,
+        group_name=ci_group_name,
+    )
+
+    assert not any(
+        [
+            isinstance(outcome, ChownItemOwnerChangeOutcome)
+            for outcome in object_.outcomes
+        ]
+    )
+
+
 def test_chown_item_same_not_has_outcome_group_name_change(
     existent_file_path: Generator[str, None, None],
     ci_owner_name: str,
     ci_group_name: str,
 ) -> None:
-    old_owner_name = getpwuid(os.stat(existent_file_path).st_uid).pw_name
     old_group_name = getgrgid(os.stat(existent_file_path).st_gid).gr_name
 
     object_ = ChownItem(
         path=existent_file_path,
-        owner_name=old_owner_name,
         group_name=old_group_name,
     )
 
@@ -272,7 +328,6 @@ def test_chown_item_old_not_exists_has_outcome_group_name_change(
 
     object_ = ChownItem(
         path=existent_file_path,
-        owner_name=ci_owner_name,
         group_name=ci_group_name,
     )
 

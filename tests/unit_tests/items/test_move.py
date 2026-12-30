@@ -1,9 +1,7 @@
 import os
 from typing import Generator
 
-import pytest
 
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
 from cyberfusion.QueueSupport.items.move import MoveItem
 from cyberfusion.QueueSupport.outcomes import MoveItemMoveOutcome
 import json
@@ -42,23 +40,6 @@ def test_move_item_equal_different_type(
     assert (
         MoveItem(source=existent_file_path, destination=non_existent_path) == 5
     ) is False
-
-
-# Validation
-
-
-def test_move_item_source_symlink_raises(
-    existent_symlink_path: Generator[str, None, None], non_existent_path: str
-) -> None:
-    with pytest.raises(PathIsSymlinkError):
-        MoveItem(source=existent_symlink_path, destination=non_existent_path)
-
-
-def test_move_item_destination_symlink_raises(
-    existent_symlink_path: Generator[str, None, None], non_existent_path: str
-) -> None:
-    with pytest.raises(PathIsSymlinkError):
-        MoveItem(source=non_existent_path, destination=existent_symlink_path)
 
 
 # Outcomes

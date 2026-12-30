@@ -4,7 +4,6 @@ from typing import Generator
 
 import pytest
 
-from cyberfusion.QueueSupport.exceptions import PathIsSymlinkError
 from cyberfusion.QueueSupport.items.rmtree import RmTreeItem
 from cyberfusion.QueueSupport.outcomes import RmTreeItemRemoveOutcome
 import json
@@ -35,13 +34,6 @@ def test_rmtree_item_equal_different_type(
 
 
 # Validation
-
-
-def test_rmtree_item_path_symlink_raises(
-    existent_symlink_path: Generator[str, None, None],
-) -> None:
-    with pytest.raises(PathIsSymlinkError):
-        RmTreeItem(path=existent_symlink_path, min_depth=1)
 
 
 def test_rmtree_item_path_not_absolute() -> None:

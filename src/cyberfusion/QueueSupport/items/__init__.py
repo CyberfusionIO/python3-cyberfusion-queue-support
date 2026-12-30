@@ -1,10 +1,12 @@
 """Items."""
 
 import logging
-from abc import ABC, abstractmethod
-from typing import Optional
+import os
+import pwd
+from abc import ABC
+from typing import Optional, List
 
-from cyberfusion.QueueSupport.interfaces import ItemInterface
+from cyberfusion.QueueSupport.interfaces import ItemInterface, OutcomeInterface
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +14,6 @@ logger = logging.getLogger(__name__)
 class _Item(ItemInterface, ABC):
     """Represents base item."""
 
-    @abstractmethod
     def __init__(
         self,
         *,
@@ -20,7 +21,7 @@ class _Item(ItemInterface, ABC):
         hide_outcomes: bool = False,
         fail_silently: bool = False,
         fulfill_in_preview: bool = False,
-    ) -> None:  # pragma: no cover
+    ) -> None:
         """Set attributes."""
         self._reference = reference
         self._hide_outcomes = hide_outcomes
@@ -46,3 +47,54 @@ class _Item(ItemInterface, ABC):
     def reference(self) -> Optional[str]:
         """Get free-form reference, for users' own administrations."""
         return self._reference
+
+    def fulfill(self) -> List[OutcomeInterface]:
+        """Fulfill outcomes."""
+        return self._fulfill()
+
+
+class _ItemWithPrivilegeDrop(_Item):
+    """Represents base item."""
+
+    def __init__(
+        self,
+        *,
+        fulfill_as_user: str | None = None,
+        reference: Optional[str] = None,
+        hide_outcomes: bool = False,
+        fail_silently: bool = False,
+        fulfill_in_preview: bool = False,
+    ) -> None:
+        """Set attributes."""
+        self._fulfill_as_user = fulfill_as_user
+
+        super().__init__(
+            reference=reference,
+            hide_outcomes=hide_outcomes,
+            fail_silently=fail_silently,
+            fulfill_in_preview=fulfill_in_preview,
+        )
+
+    def fulfill(self) -> List[OutcomeInterface]:
+        """Fulfill outcomes."""
+        if self._fulfill_as_user is not None:
+            original_euid = os.geteuid()
+            original_egid = os.getegid()
+            original_groups = os.getgroups()
+
+            entry = pwd.getpwnam(self._fulfill_as_user)
+
+            os.setgroups([])
+            os.setegid(entry.pw_gid)
+            os.seteuid(entry.pw_uid)
+
+            try:
+                outcomes = super().fulfill()
+            finally:
+                os.seteuid(original_euid)
+                os.setegid(original_egid)
+                os.setgroups(original_groups)
+        else:
+            outcomes = super().fulfill()
+
+        return outcomes
